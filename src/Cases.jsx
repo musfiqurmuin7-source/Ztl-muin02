@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom'
 import {ArrowLeft,ArrowRight,UserRound,ChevronRight,CheckCircle2,Clock3,AlertTriangle,Building2,ClipboardCheck,ScrollText,Printer,FileText,Scale,X,Coins,Camera,Pencil,Calendar,MailOpen,Bell,ShieldCheck,Flag,Eye} from 'lucide-react'
 import Evidence from './Evidence'
 import {balance,held,active,overdue,money,today} from './model'
-import {now,date,plusDays,uid,sum,total,pending,appeal,correction,resolved,actionable,eligible,visible,lateFine,fineStatus,templates,parseAmount,issueText,receiptText} from './caseLogic'
+import {now,date,plusDays,uid,sum,total,pending,appeal,correction,resolved,actionable,eligible,visible,lateFine,fineStatus,templates,parseAmount,issueText,receiptText,residentUpdate} from './caseLogic'
 import './cases.css'
 
 function Btn({children,icon:Icon,primary,link,onClick,type='button',...rest}){
@@ -56,6 +56,7 @@ function Board({db,go,path,q,commit}){
   ready:c=>!c.notices.length&&c.status==='Confirmed',issued:c=>!!c.notices.length,
   open:c=>appeal(c),decided:c=>c.appeals.length&&!appeal(c)
  }
+ const appealCases=appeals?db.cases.filter(c=>visible(c)&&allowed(c,true).appeal):[]
  const controls=notices?{ready:'Ready to issue',issued:'Issued'}:fines?{assess:'Eligible to assess',balance:'Outstanding',overdue:'Overdue'}:appeals?{open:'Awaiting review',decided:'Decided'}:{active:'Active confirmed',pending:'Pending reviews',resolved:'Resolved & closed',overdue:'Overdue'}
  const statusOptions=notices||appeals?[]:fines?['Pending','Partially paid','Paid','Waived','On hold']:[...new Set(db.cases.map(c=>c.status))]
  const pool=db.cases.filter(c=>appeals?c.appeals.length:fines?c.fine||eligible(c):notices?c.notices.length||c.status==='Confirmed':true)
@@ -73,6 +74,11 @@ function Board({db,go,path,q,commit}){
     <Btn onClick={()=>commit('Appeal hold policy changed','Greenhaven Estates',d=>{d.holdAppeals=db.holdAppeals===false},db.holdAppeals===false?'Enabled':'Disabled')}>{db.holdAppeals===false?'Off · Enable':'On · Disable'}</Btn></div>:
     notices?<Metrics items={{'Ready to issue':count(matches.ready),Delivered:sum(pool,c=>c.notices.length),Read:sum(pool,c=>c.notices.filter(n=>n.read).length),Acknowledged:sum(pool,c=>c.notices.filter(n=>n.ack).length)}}/>:
     <Metrics items={{'Pending review':count(matches.pending),'Active cases':count(active),Overdue:count(overdue),Resolved:count(resolved)}}/>}
+  {appeals&&appealCases.length>0&&<form className="pane lineup spread" onSubmit={e=>{e.preventDefault();go('/resident?id='+new FormData(e.currentTarget).get('caseId')+'&action=appeal')}}>
+   <div><h3>Try the resident appeal flow</h3><p>Select an eligible case to open its resident view.</p></div>
+   <div className="filters lineup"><select name="caseId" aria-label="Eligible case">{appealCases.map(c=><option value={c.id} key={c.id}>{c.id} · {prop(c).address}</option>)}</select>
+   <Btn type="submit" icon={Scale}>File as resident</Btn></div>
+  </form>}
   <div className="pane stacked">
    <div className="filters lineup">
     <input type="search" placeholder="Case, address, ID or resident" aria-label="Search records" value={query} onChange={e=>search(e.target.value)}/>
@@ -102,7 +108,7 @@ function allowed(c,isResident,r) {
  const hold=held(c),a=appeal(c)
  const issued=c.notices.length>0
  if(isResident)return {
-  read:issued,ack:issued,correct:actionable(c)&&!a,
+  read:issued,correct:actionable(c)&&!a,
   appeal:active(c)&&!correction(c)&&!a,info:a?.status==='Information requested',
   pay:balance(c)>0&&!hold,receipt:c.transactions.length>0,photo:true
  }
@@ -144,7 +150,7 @@ function ActionForm({ctx}){
  const area=(label,name='reason',def='',required=true)=><label className="ctrl">{label}<textarea name={name} maxLength="1500" required={required} defaultValue={def}/></label>
  const amountField=<label className="ctrl">Amount (USD)<input name="amount" type="number" inputMode="decimal" min=".01" max={key==='fine'?1000000:balance(c)/100} step=".01" required value={entered} onChange={e=>change(e.target.value)}/>{!amount&&<span role="alert" className="err">Enter a positive amount up to {money(key==='fine'?1e8:balance(c))} with at most two decimals.</span>}</label>
  const transaction=(type,reason)=>({id:uid(type==='Payment'?'PAY':'ADJ'),date:now(),type,amount,reason})
- if(!Object.hasOwn(permitted,key)||!permitted[key])return <Dialog title="Action unavailable" close={close}><p>This action is unavailable for the current case status or role. Check the case history for a recent update.</p><Btn onClick={close}>Back to case</Btn></Dialog>
+ if((key==='photo'&&!item)||!Object.hasOwn(permitted,key)||!permitted[key])return <Dialog title="Action unavailable" close={close}><p>This action is unavailable for the current case status or role. Check the case history for a recent update.</p><Btn onClick={close}>Back to case</Btn></Dialog>
  switch(key){
   case 'photo':return <Dialog title="Evidence" close={close}><img alt="Case evidence" src={item} className="lightbox"/></Dialog>
   case 'receipt':return <Dialog title="Transaction receipt" close={close}><Document text={receiptText(c,p,item||c.transactions.at(-1))}/></Dialog>
@@ -272,9 +278,8 @@ function Compliance({db,p,resident}){
   {!resident&&<small>{clean} of {eligibleProps.length} properties compliant</small>}</div>
 }
 
-const privateActions=['Case edited','Case escalated','Finding rejected','Case confirmed','Case submitted','Case created','Finding submitted']
 function Timeline({db,c,resident}){
- const events=db.events.filter(e=>e.record===c.id&&(!resident||!privateActions.includes(e.action))).sort((a,b)=>select(b.date,a.date))
+ const events=db.events.filter(e=>e.record===c.id&&(!resident||residentUpdate(e))).sort((a,b)=>select(b.date,a.date))
  return <div className="pane stacked">
   <h2>Case history</h2>
   <div>{events.map(e=><div key={e.id} className="steps"><div className="packed">

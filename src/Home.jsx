@@ -95,5 +95,5 @@ function Landing(){return <>
  </>}
 export default function Home({security=false}){
  return <div className="cg-public"><Header/>{security?<section className="cg-wrap cg-section cg-security"><small>SECURITY &amp; PRIVACY</small><h1>Inside the public demo</h1><p>Please use fictional data only.</p>{facts.map(([Icon,title,detail])=><article key={title}><Icon/><div><h3>{title}</h3>{detail}</div></article>)}<Launch/></section>:<Landing/>}
- <footer className="cg-wrap cg-bar"><Brand/><a href="/features">Features</a><a href="/security">Security</a><a href="/demo">Launch Demo</a></footer></div>
+ <footer className="cg-wrap cg-bar"><Brand/><a href="/presentation">Presentation</a><a href="/features">Features</a><a href="/security">Security</a><a href="/demo">Launch Demo</a></footer></div>
 }

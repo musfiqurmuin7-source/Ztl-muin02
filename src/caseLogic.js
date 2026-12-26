@@ -54,3 +54,12 @@ export function receiptText(c,p,t){
  'Case '+c.id, 'Reference '+t.id, 'Recorded '+date(t.date,true)+' UTC', 'Amount '+money(t.amount),
  'Remaining at transaction '+money(c.fine-sum(c.transactions.slice(0,c.transactions.indexOf(t)+1),x=>x.amount)),t.reason||'', '', 'Thank you. This receipt does not change the status of the physical issue.'].join('\n')
 }
+
+// A resident sees only public milestones for the linked property, never staff notes.
+const sharedMilestones = new Set([
+  'Notice issued','Notice read','Notice acknowledged','Correction submitted','Review started',
+  'Correction approved','More work requested','Case closed','Case resolved',
+  'Appeal filed','Appeal information supplied','Appeal decision recorded',
+  'Fine assessed','Fine waiver recorded','Simulated payment recorded','Payment recorded'
+])
+export const residentUpdate = event => sharedMilestones.has(event.action)

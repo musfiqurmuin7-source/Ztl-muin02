@@ -54,3 +54,4 @@
 .dash .panel{break-inside:avoid}
 .dash{print-color-adjust:exact}
 }
+@media print{.app .dash button.dash-item,.app .dash button:not([class]){display:flex!important}.app .dash .dash-item svg{display:none}}

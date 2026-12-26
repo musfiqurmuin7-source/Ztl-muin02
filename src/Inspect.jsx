@@ -158,7 +158,7 @@ function Wizard({db,go,q,path,commit,existing}){
     const filing=completed&&concern
     const record=filing?id:form.id
     const source=analysis&&decision!=='Reject'?'MobileNet v1 + human review':'Manual'
-    const finding={id,pid,inspectionId:form.id,ruleId,description:description.trim(),priority,inspector,officer:'Community office',date:now(),due:'',status:'Pending Review',photos,notices:[],corrections:[],appeals:[],transactions:[],fine:0,source}
+    const finding={id,pid,inspectionId:form.id,ruleId,description:description.trim(),priority,inspector,officer:'Taylor Brooks',date:now(),due:'',status:'Pending Review',photos,notices:[],corrections:[],appeals:[],transactions:[],fine:0,source}
     const target=filing?'/violations?id='+id+(guide?'&guide=1':''):completed?'/inspections?id='+form.id:'/inspections'
     try{
       await commit(filing?'Submitted for review':completed?'Inspection completed':status==='Scheduled'?'Visit scheduled':decision==='Request more evidence'?'Evidence requested':'Draft saved',record,d=>{

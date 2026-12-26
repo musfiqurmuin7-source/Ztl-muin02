@@ -6,7 +6,7 @@ import Home from './Home'
 import {seed,stamp,active} from './model'
 import {write,alerts,state,record,destination} from './store'
 import {Building2,Clock,ShieldCheck,Menu,ScanLine,Landmark,Mail,Scale,Coins,ChartColumn,ClipboardCheck,ClipboardList,Activity,BookOpen,Bell,ArrowRight,RotateCcw,Search,House,PanelLeft,Layers,Play,X} from 'lucide-react'
-const modules=import.meta.glob('./*.jsx')
+const modules=import.meta.glob(['./*.jsx','!./Home.jsx','!./main.jsx'])
 const views=Object.fromEntries(Object.entries(modules).map(([p,m])=>[p.slice(2,-4),lazy(m)]))
 const links=[
  ['/dashboard','Dashboard',Layers],['/properties','Properties',Building2],['/inspections','Inspections',ClipboardCheck],['/ai-detection','AI detection',ScanLine],['/violations','Violations',ClipboardList],['/notices','Notices',Mail],['/appeals','Appeals',Scale],['/fines','Fines',Coins],['/compliance','Compliance',ShieldCheck],['/reports','Reports',ChartColumn],['/audit','Activity log',Activity],['/settings/rules','Rules',BookOpen],['/resident','Resident portal',House],['/demo','Demo guide',Play],['/features','Features',Layers]]
@@ -47,8 +47,8 @@ function App(){
  }
  async function reset(){if(confirm('Reset this browser’s demo? This removes your edits, drafts and evidence.')){try{set(await write(db,seed));go(path==='/features'?path:'/demo');notify('Sample workspace restored')}catch(e){fail(e.message)}}}
  const props={db,path,q,go,commit,reset,role}
- const page=path.slice(1).split('/')[0],View=views[({dashboard:'Dashboard',reports:'Dashboard',compliance:'Dashboard',properties:'Registry',settings:'Registry',inspections:'Inspect','ai-detection':'Inspect',violations:'Cases',resident:'Cases',appeals:'Cases',notices:'Cases',fines:'Cases',features:'Features'})[page]]
- const plain=['demo','features'].includes(page)
+ const page=path.slice(1).split('/')[0],View=views[({presentation:'Extras',architecture:'Extras',data:'Extras',pitchdeck:'Extras',dashboard:'Dashboard',reports:'Dashboard',compliance:'Dashboard',properties:'Registry',settings:'Registry',inspections:'Inspect','ai-detection':'Inspect',violations:'Cases',resident:'Cases',appeals:'Cases',notices:'Cases',fines:'Cases',features:'Features'})[page]]
+ const plain=['demo','features','presentation','pitchdeck','architecture','data'].includes(page)
  const menu=links.filter(([u])=>role==='Resident'?['/resident','/demo','/features'].includes(u):role==='Inspector'?['/inspections','/ai-detection','/demo','/features'].includes(u):u!=='/resident')
  const title=links.find(([u])=>path.startsWith(u))?.[1]||'Notifications'
  const matches=[...db.properties,...db.cases].filter(x=>role!=='Resident'||x.pid===pid&&(x.fine||x.notices.length)).map(x=>{let p=x.address?x:db.properties.find(y=>y.id===x.pid);return [x.id+' · '+p.address+' · '+p.resident+' '+p.id,role==='Resident'?'/resident?id='+x.id:destination(db,x.id)]}).filter(([s])=>s.toLowerCase().includes(term.toLowerCase())).slice(0,10)
@@ -58,9 +58,9 @@ function App(){
  {!plain&&<>{mobile&&<div className="shade" onClick={()=>drawer(false)}/>}<aside className="rail">{brand}<button className="mobileClose secondary" onClick={()=>drawer(false)}>Close menu</button><small>GREENHAVEN ESTATES</small>{menu.map(([u,t,I])=><a key={u} className={path.startsWith(u)?'current':''} href={u==='/resident'?u+'?pid='+pid:u}><I size={18}/>{t}</a>)}<div style={{flex:1}}/><button className="secondary" onClick={reset}><RotateCcw size={15}/> Reset demo</button><p className="muted">Demo · Local IndexedDB</p></aside></>}
  <div className="workspace">
  <div className="bar">{plain?brand:<><button aria-label="Toggle menu" className="secondary" onClick={()=>innerWidth<=900?drawer(!mobile):toggle(!fold)}><Menu size={19}/></button><div className="find"><Search size={17}/><input type="search" value={term} placeholder="Find a case or property" aria-label="Search workspace" onChange={e=>search(e.target.value)}/>{term&&<div className="results">{matches.length?matches.map(([s,u])=><a key={s} href={u}>{s}</a>):'No matching records'}</div>}</div></>}
- <div style={{flex:1}}/>{plain?<><a href={page==='demo'?'/features':'/demo'}>{page==='demo'?'Features':'Demo'}</a><button className="secondary" onClick={reset}><RotateCcw size={15}/> Reset<span className="wide"> demo</span></button></>:<>
+ <div style={{flex:1}}/>{plain?<><a href={page!=='features'?'/features':'/demo'}>{page!=='features'?'Features':'Demo'}</a><button className="secondary" onClick={reset}><RotateCcw size={15}/> Reset<span className="wide"> demo</span></button></>:<>
  <a className="badge" href="/demo">Demo</a><a className="bell" aria-label={'Notifications '+unread.length} href={'/notifications?role='+role+'&pid='+pid}><Bell size={19}/>{unread.length}</a>
- <select aria-label="Switch role" value={role} onChange={e=>{const r=e.target.value;go(c&&r!=='Inspector'?(r==='Resident'?'/resident':'/violations')+'?id='+c.id:roles.find(x=>x[0]===r)[1])}}>{roles.map(([r])=><option key={r}>{r}</option>)}</select>
+ <select aria-label="Switch role" value={role} onChange={e=>{const r=e.target.value;go(c&&r==='Resident'&&!c.notices.length&&!c.fine?'/resident?pid='+pid:c&&r!=='Inspector'?(r==='Resident'?'/resident':'/violations')+'?id='+c.id:roles.find(x=>x[0]===r)[1])}}>{roles.map(([r])=><option key={r}>{r}</option>)}</select>
  <b className="avatar wide" title={actor}>{actor?.split(' ').map(x=>x[0]).join('').slice(0,2)}</b></>}</div>
  <main className="surface">{!plain&&<div className="crumb"><a href="/demo">Greenhaven Estates</a> / {title} · {actor}</div>}
  <Suspense fallback={<p>Loading workspace…</p>}>{View?<View key={url} {...props}/>:noticePage||page==='audit'?<>

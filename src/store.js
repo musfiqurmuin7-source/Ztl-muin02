@@ -1,3 +1,4 @@
+import {residentUpdate} from './caseLogic'
 import {update} from 'idb-keyval'
 import {seed,stamp,active,overdue,today,held} from './model'
 const KEY='civicguard-1'
@@ -25,7 +26,7 @@ export function destination(db,id){
 export function alerts(db,role,pid){
  const mine=db.cases.filter(c=>c.pid===pid&&(c.notices.length||c.fine))
  const allowed=c=>role!=='Resident'||mine.includes(c)
- const a=db.events.filter(e=>role==='Administrator'||(role==='Resident'?mine.some(c=>c.id===e.record)&&e.action!=='Case edited'&&e.role!=='Inspector':db.inspections.some(x=>x.id===e.record))).map(e=>({...e,title:e.action}))
+ const a=db.events.filter(e=>role==='Administrator'||(role==='Resident'?mine.some(c=>c.id===e.record)&&residentUpdate(e):db.inspections.some(x=>x.id===e.record))).map(e=>({...e,title:e.action}))
  const task=(x,title,key)=>a.unshift({id:x.id+key,record:x.id,title,date:x.date})
  if(role!=='Resident')db.inspections.filter(x=>x.status==='Scheduled').forEach(x=>task(x,'Visit scheduled · '+x.date.slice(0,10),x.date))
  if(role!=='Inspector')for(const c of db.cases.filter(allowed)){
