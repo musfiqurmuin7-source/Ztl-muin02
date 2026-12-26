@@ -1,6 +1,7 @@
 import React,{useState} from 'react'
 import {ArrowRight, ArrowUpRight, BadgeCheck, Camera, ChevronDown, CircleCheck, ClipboardCheck, FileText, House, Landmark, LayoutGrid, LockKeyhole, MapPin, Menu, Monitor, ScanLine, ShieldCheck, TriangleAlert, Users, X} from 'lucide-react'
 import './home.css'
+import {seed} from './model'
 
 const steps=[
  [Camera,'Inspect','Capture evidence and record a checklist on site.','/inspections/new'],
@@ -48,11 +49,32 @@ function Evidence(){
  <span>CG-102</span></figcaption>
  </figure>
 }
+function Preview(){
+ const [sample]=useState(seed)
+ const [step,select]=useState(0)
+ const c=sample.cases.find(c=>c.resolvedAt&&c.photos.length&&c.corrections[0]?.photos.length&&c.notices.length)
+ if(!c)return null
+ const rule=sample.rules.find(r=>r.id===c.ruleId)
+ const property=sample.properties.find(p=>p.id===c.pid)
+ const note=c.notices[0]
+ const fix=c.corrections[0]
+ const [title,detail,source,url]=[
+  [property.address,c.description,c.inspector+' • '+c.inspectionId,'/inspections?id='+c.inspectionId],
+  [rule.category,rule.description+' '+rule.remedy,c.ruleId+' • '+c.source+' review','/ai-detection'],
+  [note.type+' notice',note.text.split('\n\n').slice(1,5).join(' '),note.id+' • '+note.date.slice(0,10),'/violations?id='+c.id],
+  ['Resolved',fix.notes,'Correction submitted • '+fix.date.slice(0,10),'/violations?id='+c.id]
+ ][step]
+ return <><div className="cg-steps">{steps.map(([Icon,label,body],i)=><button key={label} aria-pressed={step===i} onClick={()=>select(i)}><div><Icon/>0{i+1}</div><h3>{label}</h3>{body}</button>)}</div>
+ <div className="cg-preview" aria-live="polite">
+ <img loading="lazy" src={step===3?fix.photos[0]:c.photos[0]} alt={step===3?'Cleared path':'Bags on the sidewalk'}/>
+ <div><small>DEMO CASE • {c.id}</small><h3>{title}</h3><p>{detail}</p><div>{source}</div><a className="cg-link" href={url}>{['Open inspection','Try visual analysis','View case','View case'][step]} <ArrowUpRight size={16}/></a></div>
+ </div></>
+}
 function Landing(){return <>
  <section id="product" className="cg-hero"><div className="cg-wrap cg-grid">
  <div className="cg-copy">
  <div className="cg-eyebrow"><ShieldCheck size={17}/>AI-assisted property governance</div>
- <h1>Property compliance, <em>intelligently simplified.</em></h1>
+ <h1>Property compliance, <em>intelligently <br/>simplified.</em></h1>
  <p>Inspect a property, document a concern and help residents resolve it in one shared case history.</p>
  <div className="cg-buttons"><Launch/><a href="/features" className="cg-btn cg-plain"><LayoutGrid size={17}/> Explore Features</a></div>
  <div className="cg-free"><CircleCheck size={16}/> No sign-up required <i/> Fictional demo data</div>
@@ -61,7 +83,7 @@ function Landing(){return <>
  <section className="cg-section cg-wrap" id="how">
  <small>HOW IT WORKS</small><h2>One case. Four clear steps.</h2>
  <p>Scattered photos, emails and spreadsheets make it easy to miss a deadline. Keep everyone working from the same record.</p>
- <div className="cg-steps">{steps.map(([Icon,title,detail,url],i)=><a key={title} href={url}><div><Icon/>0{i+1}</div><h3>{title}<ArrowUpRight size={18}/></h3>{detail}</a>)}</div>
+ <Preview/>
  <a className="cg-link" href="/demo">Resolve a violation in 90 seconds <ArrowRight size={17}/></a>
  </section>
  <section className="cg-tint"><div className="cg-section cg-wrap"><small>GREENHAVEN ESTATES</small><h2>Try each side of the case.</h2>

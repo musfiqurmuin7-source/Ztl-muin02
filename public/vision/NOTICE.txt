@@ -1,0 +1,7 @@
+MobileNet v1 1.0 224 • TensorFlow.js
+Copyright 2018 Google LLC. Apache License 2.0.
+https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_1.0_224/model.json
+Local adaptation: concatenated checkpoint shards and quantized large convolution kernels to 8-bit unsigned integers for browser delivery. 
+ImageNet label strings from @tensorflow-models/mobilenet 2.1.1, converted to ES module.
+Copyright 2019 Google LLC. Apache License 2.0.
+https://github.com/tensorflow/tfjs-models/tree/master/mobilenet
