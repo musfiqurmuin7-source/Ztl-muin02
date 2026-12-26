@@ -42,5 +42,5 @@ export default function Features({db,commit}){
  },'Fresh test record',url.replace(id,newId))
  }
  return <article key={num} className="panel" style={{display:'flex',flexDirection:'column',gap:12,margin:0}}><div className="spread"><b style={{color:'#047857',fontSize:19}}>#{num}</b><span className="badge">{r}</span></div><h2 style={{margin:0}}>{title}</h2><b className="muted">{label}</b><div>{steps}</div><p className="muted" style={{flex:1}}><strong>Expected</strong> · {result}</p><div className="row"><a href={url} className="btn">Try Feature <ArrowUpRight size={16}/></a>{isCase&&db.events.some(e=>e.record===id&&e.reason)&&<button className="secondary" onClick={fresh}>Fresh example</button>}</div></article>
- })}</div><p style={{marginTop:25}}><a href="/architecture">Architecture</a> · <a href="/security">Security</a> · <a href="/presentation">Presentation</a></p></>
+ })}</div><p style={{marginTop:25}}><a href="/architecture">Architecture</a> · <a href="/security">Security</a> · <a href="/presentation">Presentation</a> · <a href="/source">Public source</a></p></>
 }

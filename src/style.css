@@ -63,3 +63,4 @@
 }
 @media print{.app .rail,.app .bar,.app .crumb,.app .toast,.app button{display:none!important}.app .workspace{margin:0}.app{background:white}}
 @media(prefers-reduced-motion:reduce){.app *{transition:none!important;animation:none!important}}
+.app a.btn:not(.secondary){color:white}.app .panel{overflow-wrap:anywhere}.app input,.app select,.app textarea{max-width:100%}.app .entry .row{max-width:100%}

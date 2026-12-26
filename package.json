@@ -1,13 +1,13 @@
 {
   "name": "civic",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "CivicGuard AI, on-device inspection workflow",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "vite build",
+    "test": "node tests/features.mjs && node tests/caseFeatures.mjs && node tests/inspect.mjs && node tests/cases.mjs && node tests/reports.mjs",
+    "build": "vite build && node scripts/source.mjs",
     "dev": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit --target es2022 --skipLibCheck src/model.ts"
   },
   "keywords": [],
   "author": "",
